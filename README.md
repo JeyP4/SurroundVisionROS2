@@ -166,9 +166,15 @@ src/
 - **Rendering issues** → Ensure you have an OpenGL 3.3 compatible driver and run with a local display (`ssh -X` for remote sessions).
 - **Model alignment** → Adjust scale/orientation in your OBJ or update the parameter file if you replace `smartCar`.
 
-## Contributing
+## Author & Maintainer
+- Dedicated [LinkedIn](https://www.linkedin.com/posts/jaiprkash_surroundvision-surroundcam-ros2-activity-7415036287465988096-GUQP) post
+- **[Jai Prakash](https://www.linkedin.com/in/jaiprkash/)**
+- Feel free to open an issue or reach out via LinkedIn for collaborations or questions regarding the pipeline.
 
-Improvements, bug reports, and calibration workflows are welcome. Please open a GitHub issue or PR with clear descriptions and, where possible, sample data that reproduces the behaviour.
+## Recognition
+Project born from the need to visualize multi-camera surround-view in real time during the vehicle teleoperation research at Politecnico di Milano. Its use can even be extended to other robotics fields like legged robots, etc.
+
+Thanks to [Open Robotics](https://discourse.openrobotics.org/t/ros-news-for-the-week-of-january-12th-2026/51866#:~:text=SurroundVisionROS2%3A%20Vehicle%20surround%2Dview%20stack) for featuring in ROS News! Cheers to ROS community.👍
 
 ---
 
