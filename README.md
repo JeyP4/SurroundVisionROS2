@@ -6,6 +6,7 @@ https://github.com/user-attachments/assets/86f12873-8ef3-4b9e-bac3-4688c6c7f0d1
 
 ## Highlights
 
+- **No NVIDIA GPU is required**; any OpenGL-supported GPU will do just great, including AMD or even Intel dedicated GPUs.
 - Real-time stitched bird’s-eye view with vehicle overlay.
 - Works with either `sensor_msgs/msg/Image` (raw) or `sensor_msgs/msg/CompressedImage` (JPEG) inputs per camera.
 - TurboJPEG-accelerated decoding path with automatic OpenCV fallback when streams are corrupted.
