@@ -3,7 +3,8 @@
 import os
 
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, TimerAction
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, TimerAction
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 
@@ -22,6 +23,18 @@ def generate_launch_description() -> LaunchDescription:
             f"Please ensure the script exists at the expected location."
         )
     
+    # Directory holding config/ and camera_calibration/. Calibration inputs are read
+    # from it and results are written back into it. The default follows the script's
+    # real location: the installed share directory, or the source checkout when the
+    # package is built with --symlink-install.
+    default_package_dir = os.path.dirname(os.path.dirname(os.path.realpath(calibration_script)))
+    package_dir_arg = DeclareLaunchArgument(
+        'package_dir',
+        default_value=default_package_dir,
+        description='Directory containing config/ and camera_calibration/ to read '
+                    'calibration inputs from and write results to',
+    )
+
     # Get URDF file path and read it
     urdf_file = os.path.join(package_share, "urdf", "vehicle.urdf")
     
@@ -53,7 +66,10 @@ def generate_launch_description() -> LaunchDescription:
     # Launch the calibration script
     # Use ExecuteProcess to run the Python script
     calibration_process = ExecuteProcess(
-        cmd=['python3', calibration_script],
+        cmd=[
+            'python3', calibration_script,
+            '--ros-args', '-p', ['package_dir:=', LaunchConfiguration('package_dir')],
+        ],
         output='screen',
         name='unified_camera_calibration'
     )
@@ -66,6 +82,7 @@ def generate_launch_description() -> LaunchDescription:
     )
     
     return LaunchDescription([
+        package_dir_arg,
         robot_state_publisher,
         rviz_node,
         delayed_calibration

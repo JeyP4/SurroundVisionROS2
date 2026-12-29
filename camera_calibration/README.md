@@ -81,9 +81,18 @@ This will:
 - Launch Rviz with visualization
 - Generate debug overlay images
 
+Inputs are read from, and results written to, the `config/` and `camera_calibration/` folders of one package directory. By default that is the installed package (rebuild after editing the points file), or your source checkout when the workspace is built with `--symlink-install`. To use a specific directory, pass it explicitly:
+
+```bash
+ros2 launch surround_vision camera_calibration.launch.py \
+  package_dir:=$HOME/ros2_ws/src/SurroundVisionROS2
+```
+
+The script logs the directory it is using at start-up.
+
 ### 5. **Verify Results**
 
-Check the generated debug images (`calibration\*_calibration_debug.jpg`) and Rviz visualization to validate calibration quality.
+Check the generated debug images (`camera_calibration/*_calibration_debug.jpg`) and Rviz visualization to validate calibration quality.
 
 ## Visualization
 
@@ -181,7 +190,7 @@ camera_calibration/
 
 ## Technical Details
 
-- **Camera Model**: Fisheye (OpenCV `cv2.fisheye.solvePnP`)
+- **Camera Model**: Fisheye (OpenCV `cv2.fisheye.solvePnP`, with an equivalent fallback for OpenCV older than 4.10)
 - **Optimization**: Iterative PnP solver
 - **Coordinate Frames**: Vehicle frame (X-forward, Y-leftward, Z-upward) to Camera frames
 - **Output Format**: 4×4 homogeneous transformation matrices (row-major)

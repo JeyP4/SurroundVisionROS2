@@ -16,6 +16,26 @@ import time
 import threading
 
 
+def solve_pnp_fisheye(object_points, image_points, camera_matrix, dist_coeffs,
+                      use_extrinsic_guess=False, flags=cv2.SOLVEPNP_ITERATIVE):
+    """Fisheye PnP that also works on OpenCV older than 4.10.
+
+    cv2.fisheye.solvePnP was added in OpenCV 4.10, while Ubuntu 24.04 ships 4.6.
+    When it is missing, do what it does internally: undistort the image points with
+    the fisheye model, then run the standard solver with no distortion.
+    """
+    if hasattr(cv2.fisheye, 'solvePnP'):
+        return cv2.fisheye.solvePnP(
+            object_points, image_points, camera_matrix, dist_coeffs,
+            useExtrinsicGuess=use_extrinsic_guess, flags=flags)
+
+    undistorted_points = cv2.fisheye.undistortPoints(
+        image_points, camera_matrix, dist_coeffs, P=camera_matrix)
+    return cv2.solvePnP(
+        object_points, undistorted_points, camera_matrix, None,
+        useExtrinsicGuess=use_extrinsic_guess, flags=flags)
+
+
 class UnifiedCameraCalibrationNode(Node):
     def __init__(self):
         super().__init__('unified_camera_calibration_node')
@@ -41,10 +61,21 @@ class UnifiedCameraCalibrationNode(Node):
         self.camera_names = ['frontCamera', 'leftCamera', 'rightCamera', 'rearCamera']
         
         # Paths
-        self.param_file = '/home/jai/ros2_ws/src/surround_vision/config/camerasParam.yaml'
-        self.output_file = '/home/jai/ros2_ws/src/surround_vision/config/camerasParam_extrinsic.yaml'
-        self.calibration_points_file = '/home/jai/ros2_ws/src/surround_vision/config/calibration_points.yaml'
-        self.scripts_dir = '/home/jai/ros2_ws/src/surround_vision/camera_calibration'
+        # Everything is resolved inside one package directory that holds `config/` and
+        # `camera_calibration/`. By default this is the directory the script lives in:
+        # the installed share directory, or the source checkout when the package is
+        # built with --symlink-install or the script is run in place.
+        # Override with: --ros-args -p package_dir:=/path/to/SurroundVisionROS2
+        default_package_dir = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+        package_dir = self.declare_parameter('package_dir', default_package_dir).value
+        package_dir = os.path.abspath(os.path.expanduser(package_dir or default_package_dir))
+        self.get_logger().info(f"Using package directory: {package_dir}")
+
+        config_dir = os.path.join(package_dir, 'config')
+        self.param_file = os.path.join(config_dir, 'camerasParam.yaml')
+        self.output_file = os.path.join(config_dir, 'camerasParam_extrinsic.yaml')
+        self.calibration_points_file = os.path.join(config_dir, 'calibration_points.yaml')
+        self.scripts_dir = os.path.join(package_dir, 'camera_calibration')
         
         # Load calibration points
         self.world_points, self.image_points, self.image_files = self.load_calibration_points()
@@ -290,12 +321,12 @@ class UnifiedCameraCalibrationNode(Node):
             )
             
             # Solve PnP to get rotation and translation vectors for fisheye camera
-            success, rvec, tvec = cv2.fisheye.solvePnP(
+            success, rvec, tvec = solve_pnp_fisheye(
                 world_points_array,
                 image_points_array,
                 intrinsic_matrix,
                 fisheye_dist_coeffs,
-                useExtrinsicGuess=False,
+                use_extrinsic_guess=False,
                 flags=cv2.SOLVEPNP_ITERATIVE
             )
             

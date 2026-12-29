@@ -312,7 +312,7 @@ public:
         }
         
         if (icon_path_.empty()) {
-            icon_path_ = package_share_directory_ + "/icons/surround_vision_icon.png";
+            icon_path_ = package_share_directory_ + "/icons/cuboid-surround-sphere.png";
             RCLCPP_INFO(this->get_logger(), "Icon path not provided, using default: %s", icon_path_.c_str());
         }
         
